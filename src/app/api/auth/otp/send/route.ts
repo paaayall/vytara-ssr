@@ -216,18 +216,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Invalid mode." }, { status: 400 });
   }
 
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  /*if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json(
       { message: "Service role key is missing." },
       { status: 500 }
     );
-  }
+  }*/
 
-  const adminClient = createClient(
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+console.log("SERVICE ROLE KEY:", serviceKey);
+
+if (!serviceKey) {
+  return NextResponse.json(
+    { message: "Service role key is missing from env." },
+    { status: 500 }
+  );
+}
+
+  /*const adminClient = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY,
     { auth: { persistSession: false } }
-  );
+  );*/
+
+  const adminClient = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  serviceKey!,
+  { auth: { persistSession: false } }
+);
 
   const variants = getPhoneVariants(phone);
   let existingUserId: string | null = null;
